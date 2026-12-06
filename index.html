@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="description" content="Buuga Daynta A — diiwaanka lacag-bixinta iyo deymaha macaamiisha." />
+  <title>Buuga Daynta A — Diiwaanka Macaamiisha</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="login-overlay">
+    <div class="login-box">
+      <div class="login-icon">🔒</div>
+      <h2 id="loginHotelTitle">Buuga Daynta A</h2>
+      <p>Geli furaha sirta ah si aad u furto diiwaanka</p>
+      <form id="loginForm">
+        <input type="password" id="loginPasswordInput" placeholder="Geli Password-ka" required autofocus />
+        <p id="loginError" class="error-text" style="display:none;">Furaha sirta ahi waa khalad!</p>
+        <button type="submit" class="btn btn-primary btn-block">🔓 Fur Diiwaanka</button>
+      </form>
+      <small class="login-hint"> Xogta waxaa lagu kaydiyaa browser-kan.</small>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="mainApp" class="app-container" style="display:none;">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">📖</div>
+        <div>
+          <h1 id="headerHotelName">Buuga Daynta A</h1>
+          <p id="headerHotelSub">Diiwaanka Bisha (1 ilaa 30/31) & Xisaabinta Deynta</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="month-picker">
+          <label for="monthSelect">Bisha:</label>
+          <input type="month" id="monthSelect" />
+        </div>
+        <button id="lockAppBtn" class="btn btn-outline" title="Quful Barnaamijka">🔒 Quful</button>
+      </div>
+    </header>
+
+    <!-- Summary Cards -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Wadarta Guud ee Bisha</span>
+        <strong class="stat-value" id="statMonthTotal">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Wadarta La Bixiyay</span>
+        <strong class="stat-value text-green" id="statPaidTotal">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Baaqiga Deynta Hadhay</span>
+        <strong class="stat-value text-red" id="statBalanceTotal">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Wadarta Maanta (<span id="todayLabel">-</span>)</span>
+        <strong class="stat-value text-teal" id="statTodayTotal">0</strong>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="bulkTab">⚡ Qor Dad Badan</button>
+      <button class="tab-btn" data-tab="ledgerTab">📒 Buugga Qofka (1-30)</button>
+      <button class="tab-btn" data-tab="customersTab">👥 Macaamiisha</button>
+      <button class="tab-btn" data-tab="settingsTab">⚙️ Dejinta & Backup</button>
+    </nav>
+
+    <!-- TAB 1: BULK DAILY ENTRY -->
+    <main id="bulkTab" class="tab-content active">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Qorista Degdegga ah ee Dad Badan</h2>
+            <p>Dooro maalinta (1 ilaa 31), kadibna ku qor lacagta qof kasta (tusaale: <code>16000+15000</code>).</p>
+          </div>
+          <div class="bulk-filters">
+            <div>
+              <label for="bulkDay">Maalinta Bisha:</label>
+              <select id="bulkDay"></select>
+            </div>
+            <div>
+              <label for="bulkSearch">Raadi Magac:</label>
+              <input type="text" id="bulkSearch" placeholder="Qor magac..." />
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-add-bar">
+          <input type="text" id="quickCustomerName" placeholder="Magac cusub ku dar (tusaale: Cabdi Axmed)..." />
+          <input type="tel" id="quickCustomerPhone" placeholder="Telefoon (tusaale: 0634000000)..." style="max-width:200px;" />
+          <button id="quickAddCustomerBtn" class="btn btn-secondary">+ Ku dar Liiska</button>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 45px;">#</th>
+                <th>Magaca Macmiilka</th>
+                <th>Xisaabta Maalinta (<span id="selectedDayText">1</span>)</th>
+                <th style="width: 120px;">Maanta</th>
+                <th style="width: 130px;">Baaqiga Bisha</th>
+              </tr>
+            </thead>
+            <tbody id="bulkTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card-footer">
+          <span class="hint-text">💡 Xogtu si toos ah ayay u kaydsamaysaa isla marka aad qorto.</span>
+          <button id="saveAllBulkBtn" class="btn btn-primary">✔ Xaqiiji & Kaydi</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 2: INDIVIDUAL MONTHLY LEDGER (1 TO 30/31) -->
+    <main id="ledgerTab" class="tab-content">
+      <div class="card">
+        <div class="card-header ledger-header">
+          <div class="ledger-selector">
+            <label for="ledgerCustomerSelect">Dooro Macmiilka:</label>
+            <select id="ledgerCustomerSelect"></select>
+          </div>
+          <div class="ledger-actions">
+            <button id="whatsappShareBtn" class="btn btn-whatsapp">📲 U Dir WhatsApp</button>
+            <button id="printLedgerBtn" class="btn btn-outline">🖨 Daabac</button>
+            <button id="printCustomerHistoryBtn" class="btn btn-outline">🖨 Daabac Xogta Qofka (Bilaha oo dhan)</button>
+            <button id="exportCustomerExcelBtn" class="btn btn-secondary">📊 Soo Dejiso Xogta Qofka (CSV)</button>
+          </div>
+        </div>
+
+        <!-- Payment Box -->
+        <div class="payment-panel">
+          <div class="payment-info">
+            <span>Wadarta Cuntada: <strong id="payTotalFood">0</strong></span>
+            <span>Inta La Bixiyay: <strong id="payTotalPaid" class="text-green">0</strong></span>
+            <span>Baaqiga Hadhay: <strong id="payTotalBalance" class="text-red">0</strong></span>
+          </div>
+          <div class="payment-form">
+            <input type="number" id="paymentAmountInput" placeholder="Geli lacagta uu bixiyay..." min="0" />
+            <button id="recordPaymentBtn" class="btn btn-success">💵 Qor Lacag Bixin</button>
+            <button id="resetPaymentBtn" class="btn btn-outline" title="Eber ka dhig lacagta la bixiyay">↺ Dib u celi</button>
+          </div>
+        </div>
+
+        <div id="ledgerSheet" class="ledger-sheet">
+          <div class="sheet-top">
+            <div>
+              <h3 id="sheetHotelHeader">HUDHEELKA</h3>
+              <h4 id="sheetCustomerName">Magaca Macmiilka</h4>
+              <p id="sheetMonthTitle">Bisha: -</p>
+            </div>
+            <div class="sheet-badge" id="sheetStatusBadge">Deyn Furan</div>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="notebook-table">
+              <thead>
+                <tr>
+                  <th style="width: 115px;">Taariikhda</th>
+                  <th>Faahfaahinta Xisaabta (Quraac + Qado + Casho)</th>
+                  <th style="width: 140px;">Wadarta Maalinta</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerTableBody"></tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="2" class="total-label">WADARTA CUNTADA BISHA:</td>
+                  <td class="total-amount" id="ledgerGrandTotal">0</td>
+                </tr>
+                <tr>
+                  <td colspan="2" class="total-label">LACAGTA LA BIXIYAY:</td>
+                  <td class="text-green" id="ledgerPaidAmount">0</td>
+                </tr>
+                <tr>
+                  <td colspan="2" class="total-label">BAAQIGA LAGU LEEYAHAY:</td>
+                  <td class="text-red" id="ledgerBalanceAmount">0</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <section class="customer-ledger-history">
+          <h3>Xogta Macmiilka ee Dhammaan Bilaha</h3>
+          <div class="table-wrapper">
+            <table class="notebook-table">
+              <thead>
+                <tr>
+                  <th>Bisha</th>
+                  <th>Maalinta</th>
+                  <th>Faahfaahinta Xisaabta</th>
+                  <th>Wadarta Maalinta</th>
+                  <th>Wadarta Bisha</th>
+                  <th>La Bixiyay</th>
+                  <th>Baaqiga</th>
+                </tr>
+              </thead>
+              <tbody id="customerLedgerHistoryBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 3: MANAGE CUSTOMERS -->
+    <main id="customersTab" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Liiska Macaamiisha Joogtada ah</h2>
+            <p>Xogtu browser-ka ayay ku kaydsan tahay. CSV-ga waxaad ku furi kartaa Excel; warbixintana waad daabacan kartaa.</p>
+          </div>
+          <div class="customer-report-actions">
+            <button id="printCustomersBtn" class="btn btn-outline">🖨 Daabac Dhammaan (Bilaha oo dhan)</button>
+            <button id="exportExcelBtn" class="btn btn-secondary">📊 Soo Dejiso Excel (CSV)</button>
+          </div>
+        </div>
+
+        <form id="addCustomerForm" class="customer-form">
+          <input type="text" id="newCustomerName" placeholder="Magaca oo buuxa (tusaale: Maxamed Cali)" required />
+          <input type="tel" id="newCustomerPhone" placeholder="Telefoonka WhatsApp (tusaale: 0634000000)" />
+          <button type="submit" class="btn btn-primary">+ Ku dar Macmiil</button>
+        </form>
+
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Magaca Macmiilka</th>
+                <th>Telefoonka</th>
+                <th>Wadarta Bisha</th>
+                <th>Bixiyay</th>
+                <th>Baaqiga</th>
+                <th>Ficil</th>
+              </tr>
+            </thead>
+            <tbody id="customersTableBody"></tbody>
+          </table>
+        </div>
+
+        <details class="customer-all-history">
+          <summary>Taariikhda dhammaan macaamiisha iyo bilaha</summary>
+          <p>Wadarta cuntada, lacagaha la bixiyay iyo baaqiga bil kasta.</p>
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Bisha</th>
+                  <th>Magaca Macmiilka</th>
+                  <th>Telefoonka</th>
+                  <th>Wadarta Cuntada</th>
+                  <th>La Bixiyay</th>
+                  <th>Baaqiga</th>
+                </tr>
+              </thead>
+              <tbody id="allCustomersHistoryBody"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </main>
+
+    <!-- TAB 4: SETTINGS & BACKUP -->
+    <main id="settingsTab" class="tab-content">
+      <div class="settings-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>⚙️ Macluumaadka Hudheelka & Amniga</h2>
+              <p>U habee magaca hudheelkaaga iyo furaha sirta ah.</p>
+            </div>
+          </div>
+          <form id="settingsForm" class="settings-form">
+            <div class="form-group">
+              <label>Magaca Hudheelka / Maqaaxida:</label>
+              <input type="text" id="setHotelName" placeholder="Tusaale: Hudheelka Rays" required />
+            </div>
+            <div class="form-group">
+              <label>Telefoonka Hudheelka:</label>
+              <input type="text" id="setHotelPhone" placeholder="Tusaale: 063 4000000" />
+            </div>
+            <div class="form-group">
+              <label>Nooca Lacagta (Currency):</label>
+              <select id="setCurrency">
+                <option value="SLSH">SLSH (Shilin Somaliland)</option>
+                <option value="USD">$ (Doolar)</option>
+                <option value="SOS">SOS (Shilin Soomaali)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Beddel Furaha Sirta ah (Password):</label>
+              <input type="password" id="setPassword" placeholder="Geli password cusub" required autocomplete="new-password" />
+            </div>
+            <button type="submit" class="btn btn-primary">✔ Kaydi Isbeddelka</button>
+          </form>
+          <p class="security-note">Ogow: furaha shaashaddani waa quful fudud oo browser-ka ku jira, mana aha amni server. Xogtu qalabkan ayay ku kaydsan tahay; qof kasta oo qalab kale ka furta boggan ma arki doono xogtaada.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>💾 Kaydinta & Soo Celinta Xogta (Backup)</h2>
+              <p>Ka qaado nuqul kayd ah (Backup) si aysan xogtaadu u lumin.</p>
+            </div>
+          </div>
+          <div class="backup-actions">
+            <div class="backup-box">
+              <h4>1. Soo Degso Kaydka (Export)</h4>
+              <p>Soo degso faylka xogta oo dhan si aad ugu kaydsato kombiyuutarka ama WhatsApp-kaaga.</p>
+              <button id="exportBtn" class="btn btn-secondary">⬇ Deejinta &amp; Backup</button>
+              <hr />
+              <h4>Warqadda Baaqiga Macmiilka</h4>
+              <p>Dooro macmiil si aad u daabacdo ama PDF uga dhigto warqad muujinaysa xogtiisa iyo lacagta uu qabo oo keliya.</p>
+              <label for="backupCustomerSelect">Macmiilka:</label>
+              <select id="backupCustomerSelect"></select>
+              <button id="printDebtSlipBtn" class="btn btn-outline" style="margin-top:8px;">🧾 Daabac Warqadda Baaqiga</button>
+            </div>
+            <hr />
+            <div class="backup-box">
+              <h4>2. Soo Celi Xog Hore (Import)</h4>
+              <p>Haddii aad qalab cusub furtay, soo geli faylkii kaydka ahaa ee aad hore u soo dejisatay.</p>
+              <input type="file" id="importFileInput" accept=".json" />
+              <button id="importBtn" class="btn btn-outline" style="margin-top:8px;">⬆ Soo Celi Xogta</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <section id="customerPrintReport" class="customer-print-report" aria-hidden="true">
+    <h1 id="printHotelName"></h1>
+    <p id="customerPrintMonth"></p>
+    <p id="customerPrintPhone"></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Bisha</th>
+          <th>Magaca Macmiilka</th>
+          <th>Telefoonka</th>
+          <th>Maalinta</th>
+          <th>Faahfaahinta Xisaabta</th>
+          <th>Wadarta Maalinta</th>
+          <th>Wadarta Cuntada Bisha</th>
+          <th>La Bixiyay</th>
+          <th>Baaqiga</th>
+        </tr>
+      </thead>
+      <tbody id="customerPrintTableBody"></tbody>
+    </table>
+    <p id="customerPrintDate" class="customer-print-date"></p>
+    <div class="customer-print-signatures">
+      <span>Saxiixa Maamulka: __________________</span>
+      <span>Saxiixa Macmiilka: __________________</span>
+    </div>
+  </section>
+
+  <section id="debtSlip" class="debt-slip" aria-hidden="true">
+    <header>
+      <h1 id="debtSlipHotelName"></h1>
+      <p id="debtSlipHotelPhone"></p>
+    </header>
+    <h2>Warqadda Baaqiga Macmiilka</h2>
+    <p id="debtSlipDate"></p>
+    <div class="debt-slip-customer">
+      <p><span>Magaca macmiilka:</span> <strong id="debtSlipCustomerName"></strong></p>
+      <p><span>Telefoonka:</span> <strong id="debtSlipCustomerPhone"></strong></p>
+      <p><span>Bisha:</span> <strong id="debtSlipMonth"></strong></p>
+    </div>
+    <div class="debt-slip-balance">
+      <span>LACAGTA UU QABO</span>
+      <strong id="debtSlipBalance"></strong>
+    </div>
+    <div class="debt-slip-signature">
+      <span>Saxiixa Maamulka: __________________</span>
+      <span>Saxiixa Macmiilka: __________________</span>
+    </div>
+  </section>
+
+  <div id="toast" class="toast">Waa la kaydiyay!</div>
+  <script src="app.js"></script>
+</body>
+</html>
+
